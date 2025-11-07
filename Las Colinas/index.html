@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Hotel Las Colinas</title>
+    <link rel="stylesheet" href="src/css/hotel.css">
+   
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i>🏨</i>
+                    <span>Hotel Las Colinas - Panel Admin</span>
+                </div>
+                <button id="sidebar-toggle" class="btn btn-outline mobile-only" aria-label="Abrir menú">☰</button>
+                <div class="nav-tabs">
+                    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+                    <button class="tab-btn" data-tab="rooms">Habitaciones</button>
+                    <button class="tab-btn" data-tab="reservations">Reservas</button>
+                    <button class="tab-btn" data-tab="calendar">Calendario</button>
+                    <button class="tab-btn" data-tab="settings">Configuración</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="mobile-overlay" class="mobile-overlay" aria-hidden="true"></div>
+
+    <div class="container">
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3>Estadísticas</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Total Habitaciones</span>
+                        <span class="stat-value" id="total-rooms">20</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Disponibles</span>
+                        <span class="stat-value" id="available-rooms">15</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Ocupadas</span>
+                        <span class="stat-value" id="occupied-rooms">3</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Reservadas</span>
+                        <span class="stat-value" id="reserved-rooms">2</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px;">Acciones Rápidas</h3>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" id="add-reservation-btn" style="width: 100%; margin-bottom: 10px;">
+                        <i>➕</i> Nueva Reserva
+                    </button>
+                    <button class="btn btn-success" id="export-data-btn" style="width: 100%;">
+                        <i>📤</i> Exportar Datos
+                    </button>
+                </div>
+
+                <!-- Nuevas estadísticas avanzadas -->
+                <h3 style="margin-top: 20px;">Estadísticas Avanzadas</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Ingresos 30 días</span>
+                        <span class="stat-value" id="recent-income">C$0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>Tasa Ocupación</span>
+                        <span class="stat-value" id="occupancy-rate-sidebar">0%</span>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <!-- Dashboard Tab -->
+                <div class="tab-content active" id="dashboard-tab">
+                    <div class="content-header">
+                        <h2>Dashboard - Hotel Las Colinas</h2>
+                        <div class="date-selector">
+                            <input type="month" id="dashboard-month" class="form-control" style="width: auto;">
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-cards">
+                        <div class="dashboard-card">
+                            <h3>Ingresos del Mes</h3>
+                            <div class="value" id="monthly-income">C$0.00</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Reservas del Mes</h3>
+                            <div class="value" id="monthly-reservations">0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Ocupación Promedio</h3>
+                            <div class="value" id="occupancy-rate">0%</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <h3>Clientes Satisfechos</h3>
+                            <div class="value" id="satisfaction-rate">0%</div>
+                        </div>
+                    </div>
+
+                    <!-- Nuevas estadísticas avanzadas -->
+                    <div class="content-header">
+                        <h3>Estadísticas por Tipo de Habitación</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="room-type-stats-table">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Ingresos</th>
+                                    <th>Tasa Ocupación</th>
+                                    <th>Reservas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="room-type-stats-body">
+                                <!-- Las estadísticas por tipo se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="content-header">
+                        <h3>Reservas Recientes</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="recent-reservations-table">
+                            <thead>
+                                <tr>
+                                    <th>Habitación</th>
+                                    <th>Cliente</th>
+                                    <th>Check-in</th>
+                                    <th>Check-out</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-reservations-body">
+                                <!-- Las reservas recientes se cargarán aquí dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Rooms Tab -->
+                <div class="tab-content" id="rooms-tab">
+                    <div class="content-header">
+                        <h2>Gestión de Habitaciones</h2>
+                        <button class="btn btn-primary" id="add-room-btn">
+                            <i>➕</i> Nueva Habitación
+                        </button>
+                    </div>
+
+                    <!-- Búsqueda y filtros -->
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="room-search" class="form-control" placeholder="Buscar habitaciones...">
+                            <button class="btn btn-outline" id="room-search-btn">Buscar</button>
+                        </div>
+                        <div class="filters">
+                            <div class="filter-group">
+                                <label for="room-type-filter">Tipo:</label>
+                                <select id="room-type-filter" class="form-control">
+                                    <option value="">Todos</option>
+                                    <option value="Individual">Individual</option>
+                                    <option value="Doble">Doble</option>
+                                    <option value="Suite">Suite</option>
+                                    <option value="Familiar">Familiar</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="room-status-filter">Estado:</label>
+                                <select id="room-status-filter" class="form-control">
+                                    <option value="">Todos</option>
+                                    <option value="available">Disponible</option>
+                                    <option value="occupied">Ocupada</option>
+                                    <option value="reserved">Reservada</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="room-price-min">Precio min:</label>
+                                <input type="number" id="room-price-min" class="form-control" placeholder="Min" style="width: 100px;">
+                            </div>
+                            <div class="filter-group">
+                                <label for="room-price-max">Precio max:</label>
+                                <input type="number" id="room-price-max" class="form-control" placeholder="Max" style="width: 100px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="rooms-table">
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Tipo</th>
+                                    <th>Precio/Noche</th>
+                                    <th>Estado</th>
+                                    <th>Amenidades</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rooms-table-body">
+                                <!-- Las habitaciones se cargarán aquí dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reservations Tab -->
+                <div class="tab-content" id="reservations-tab">
+                    <div class="content-header">
+                        <h2>Gestión de Reservas</h2>
+                        <button class="btn btn-primary" id="add-reservation-btn2">
+                            <i>➕</i> Nueva Reserva
+                        </button>
+                    </div>
+
+                    <!-- Búsqueda y filtros para reservas -->
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="reservation-search" class="form-control" placeholder="Buscar reservas...">
+                            <button class="btn btn-outline" id="reservation-search-btn">Buscar</button>
+                        </div>
+                        <div class="filters">
+                            <div class="filter-group">
+                                <label for="reservation-status-filter">Estado:</label>
+                                <select id="reservation-status-filter" class="form-control">
+                                    <option value="">Todos</option>
+                                    <option value="reserved">Reservada</option>
+                                    <option value="confirmed">Confirmada</option>
+                                    <option value="checked-in">Check-in</option>
+                                    <option value="checked-out">Check-out</option>
+                                    <option value="cancelled">Cancelada</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="reservation-date-from">Desde:</label>
+                                <input type="date" id="reservation-date-from" class="form-control">
+                            </div>
+                            <div class="filter-group">
+                                <label for="reservation-date-to">Hasta:</label>
+                                <input type="date" id="reservation-date-to" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="reservations-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cliente</th>
+                                    <th>Habitación</th>
+                                    <th>Check-in</th>
+                                    <th>Check-out</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservations-table-body">
+                               
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Calendar Tab -->
+                <div class="tab-content" id="calendar-tab">
+                    <div class="content-header">
+                        <h2>Calendario de Disponibilidad</h2>
+                        <div class="calendar-controls">
+                            <button class="btn btn-warning" id="prev-month">‹</button>
+                            <span id="current-month" style="margin: 0 15px; font-weight: bold;"></span>
+                            <button class="btn btn-warning" id="next-month">›</button>
+                        </div>
+                    </div>
+
+                    <!-- Leyenda del calendario -->
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <div class="legend-color room-available"></div>
+                            <span>Disponible</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color room-occupied"></div>
+                            <span>Ocupada</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color room-reserved"></div>
+                            <span>Reservada</span>
+                        </div>
+                    </div>
+
+                    <div id="calendar-container">
+                        <!-- El calendario se generará aquí dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div class="tab-content" id="settings-tab">
+                    <div class="content-header">
+                        <h2>Configuración General</h2>
+                    </div>
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label for="hotel-name">Nombre del Hotel</label>
+                            <input type="text" id="hotel-name" class="form-control" value="Hotel Las Colinas">
+                        </div>
+                        <div class="form-group">
+                            <label for="hotel-address">Dirección</label>
+                            <input type="text" id="hotel-address" class="form-control" placeholder="Dirección del hotel">
+                        </div>
+                        <div class="form-group">
+                            <label for="hotel-phone">Teléfono</label>
+                            <input type="text" id="hotel-phone" class="form-control" placeholder="Teléfono de contacto">
+                        </div>
+                        <div class="form-group">
+                            <label for="hotel-email">Email</label>
+                            <input type="email" id="hotel-email" class="form-control" placeholder="Email de contacto">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="check-in-time">Hora de Check-in</label>
+                                <input type="time" id="check-in-time" class="form-control" value="15:00">
+                            </div>
+                            <div class="form-group">
+                                <label for="check-out-time">Hora de Check-out</label>
+                                <input type="time" id="check-out-time" class="form-control" value="12:00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="hotel-taxes">Impuestos (%)</label>
+                            <input type="number" id="hotel-taxes" class="form-control" value="15" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                        </div>
+                    </form>
+
+                    <!-- Sección de backup -->
+                    <div class="content-header" style="margin-top: 30px;">
+                        <h3>Backup y Restauración</h3>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <button type="button" class="btn btn-success" id="create-backup-btn">
+                                <i>💾</i> Crear Backup Manual
+                            </button>
+                        </div>
+                        <div class="form-group">
+                            <input type="file" id="restore-file" class="form-control" accept=".json,.csv">
+                            <button type="button" class="btn btn-warning" id="restore-backup-btn">
+                                <i>🔄</i> Restaurar Backup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar habitación -->
+    <div class="modal" id="room-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="room-modal-title">Agregar Habitación</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="room-form">
+                    <input type="hidden" id="room-id">
+                    <div class="form-group">
+                        <label for="room-number">Número de Habitación</label>
+                        <input type="text" id="room-number" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="room-type">Tipo de Habitación</label>
+                        <select id="room-type" class="form-control" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="Individual">Individual</option>
+                            <option value="Doble">Doble</option>
+                            <option value="Suite">Suite</option>
+                            <option value="Familiar">Familiar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="room-price">Precio por Noche (C$)</label>
+                        <input type="number" id="room-price" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="room-description">Descripción</label>
+                        <textarea id="room-description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Amenidades</label>
+                        <div class="amenities-checkboxes">
+                            <label><input type="checkbox" name="room-amenities" value="WiFi"> WiFi</label>
+                            <label><input type="checkbox" name="room-amenities" value="TV"> TV</label>
+                            <label><input type="checkbox" name="room-amenities" value="A/C"> Aire Acondicionado</label>
+                            <label><input type="checkbox" name="room-amenities" value="Jacuzzi"> Jacuzzi</label>
+                            <label><input type="checkbox" name="room-amenities" value="Balcón"> Balcón</label>
+                            <label><input type="checkbox" name="room-amenities" value="Vista"> Vista</label>
+                            <label><input type="checkbox" name="room-amenities" value="Minibar"> Minibar</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" id="cancel-room">Cancelar</button>
+                <button class="btn btn-primary" id="save-room">Guardar Habitación</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar reserva -->
+    <div class="modal" id="reservation-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="reservation-modal-title">Nueva Reserva</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reservation-form">
+                    <input type="hidden" id="reservation-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reservation-room">Habitación</label>
+                            <select id="reservation-room" class="form-control" required>
+                                <option value="">Seleccionar habitación</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reservation-status">Estado</label>
+                            <select id="reservation-status" class="form-control" required>
+                                <option value="reserved">Reservada</option>
+                                <option value="confirmed">Confirmada</option>
+                                <option value="checked-in">Check-in</option>
+                                <option value="checked-out">Check-out</option>
+                                <option value="cancelled">Cancelada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reservation-checkin">Check-in</label>
+                            <input type="date" id="reservation-checkin" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reservation-checkout">Check-out</label>
+                            <input type="date" id="reservation-checkout" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reservation-customer">Cliente</label>
+                        <input type="text" id="reservation-customer" class="form-control" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reservation-phone">Teléfono</label>
+                            <input type="text" id="reservation-phone" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="reservation-email">Email</label>
+                            <input type="email" id="reservation-email" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reservation-guests">Huéspedes</label>
+                            <input type="number" id="reservation-guests" class="form-control" value="1" min="1" max="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="reservation-total">Total (C$)</label>
+                            <input type="number" id="reservation-total" class="form-control" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reservation-notes">Notas Especiales</label>
+                        <textarea id="reservation-notes" class="form-control" rows="3" placeholder="Solicitudes especiales, preferencias..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" id="cancel-reservation">Cancelar</button>
+                <button class="btn btn-primary" id="save-reservation">Guardar Reserva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="src/js/app.js"></script>
+<script src="/src/js/funciones.js"></script>
+<script src="/src/js/animations.js"></script>
+</body>
+</html>
